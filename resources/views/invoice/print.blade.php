@@ -31,9 +31,10 @@
         'Date Time Signature ' .
         Carbon::parse($invoice->checked_at)->format('Y-m-d H:i:s');
 
-    $qrImage = QrCode::format('png')->size(150)->margin(1)->generate($qrText);
+    $qrImage = QrCode::format('svg')->size(150)->margin(1)->generate($qrText);
 
-    $qrBase64 = 'data:image/png;base64,' . base64_encode($qrImage);
+    // SVG renderer avoids the optional Imagick PHP extension and is supported by DomPDF.
+    $qrBase64 = 'data:image/svg+xml;base64,' . base64_encode($qrImage);
 
     $layout = 'potrait';
 
@@ -1232,7 +1233,10 @@
                                             <col style="width: 100%">
                                         </colgroup>
                                         <tbody>
-                                            @if (!in_array($invoice->status, ['Draft', 'Open', 'Approval', 'Cancel', 'Received']))
+                                            @php
+                                                $status = ['Draft', 'Open', 'Approval', 'Cancel', 'Received'];
+                                            @endphp
+                                            @if (!in_array($purchase_requisition->status, $status, true))
                                                 <tr>
                                                     <td width="100%" style="font-size: 12pt">
                                                         Jakarta,
@@ -1241,10 +1245,8 @@
                                                 </tr>
                                                 <tr>
                                                     <td>
-
-                                                        <img src="{{ $qrBase64 }}" width="100" height="100"
-                                                            alt="QR Code">
-
+                                                        <img src="{{ $qrBase64 }}" alt="QR Verifikasi"
+                                                            style="width: 58px; height: 58px; display: block; margin: 0 auto 2px;">
                                                     </td>
                                                 </tr>
                                                 <tr>
@@ -1380,32 +1382,8 @@
 </table>
 
 <script type="text/php">
-    if (isset($pdf)) {
+   if (isset($pdf)) {
         $font = $fontMetrics->getFont("Helvetica", "normal");
-        $size = 8;
-
-        $text = "Halaman {PAGE_NUM} / {PAGE_COUNT}";
-
-        $x = 430;
-        $y = 820;
-
-        $pdf->page_text($x, $y, $text, $font, $size, array(0, 0, 0));
-
-        $qrBase64 = {!! json_encode($qrBase64) !!};
-
-        $width = $pdf->get_width();
-        $height = $pdf->get_height();
-
-        $qrSize = 55;
-        $qrX = $width - 120;
-        $qrY = $height - 125;
-
-        $pdf->image(
-            $qrBase64,
-            $qrX,
-            $qrY,
-            $qrSize,
-            $qrSize
-        );
+        $pdf->page_text(430, 820, "Halaman {PAGE_NUM} / {PAGE_COUNT}", $font, 8, array(0, 0, 0));
     }
 </script>

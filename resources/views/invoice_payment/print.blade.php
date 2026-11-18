@@ -478,57 +478,155 @@
     <thead>
         <tr>
             <td colspan="8" class="p-1">
+
+
                 <table style="width: 100%; border-collapse: separate; border-spacing: 0;">
+
+                    {{-- HEADER --}}
                     <tr>
-                        <td style="border: none; text-align: center">
-                            Created By
-                            <br>
+                        <td
+                            style="
+            border: none;
+            text-align: center;
+            vertical-align: middle;
+            padding: 10px 10px 0;
+        ">
+                            <div style="height: 30px;">
+                                Created By
+                            </div>
                         </td>
+
                         @if ($approval_step)
                             @foreach ($approval_step as $d)
-                                <td style="border: none; text-align: center">
-                                    {{ $d->action }} By
-                                    <br>
+                                <td
+                                    style="
+                    border: none;
+                    text-align: center;
+                    vertical-align: middle;
+                    padding: 10px 10px 0;
+                ">
+                                    <div style="height: 30px;">
+                                        {{ $d->action }} By
+                                    </div>
                                 </td>
                             @endforeach
                         @endif
                     </tr>
+
+                    {{-- SIGNATURE --}}
                     <tr>
-                        <td style="border: none; text-align: center">
-                            @if ($invoice_payment->user->sign_path)
-                                <img src="{{ public_path('storage/' . $invoice_payment->user->sign_path) }}"
-                                    alt="Logo" style="max-width:100px;height:auto;margin:0 auto;">
-                            @endif
-                            <br>
-                            {{ $invoice_payment->user->name }}
+
+                        {{-- CREATED BY --}}
+                        <td
+                            style="
+            border: none;
+            text-align: center;
+            vertical-align: middle;
+            padding: 0 10px 10px;
+        ">
+
+                            <div
+                                style="
+                height: 85px;
+                line-height: 85px;
+                text-align: center;
+                vertical-align: middle;
+            ">
+                                @if ($invoice_payment->user->sign_path)
+                                    <img src="{{ public_path('storage/' . $invoice_payment->user->sign_path) }}"
+                                        alt=" "
+                                        style="
+                            max-width: 100px;
+                            max-height: 85px;
+                            width: auto;
+                            height: auto;
+                            display: inline-block;
+                            vertical-align: middle;
+                            object-fit: contain;
+                        ">
+                                @endif
+                            </div>
+
+                            <div style="min-height: 35px; text-align: center;">
+                                {{ $invoice_payment->user->name }}
+                            </div>
+
                         </td>
+
+                        {{-- APPROVAL --}}
                         @if ($approval_step)
                             @foreach ($approval_step as $d)
-                                <td style="border: none; text-align: center">
-                                    @php
-                                        $approval_status = $approval_status
-                                            ->where('approval_flow_id', $approval_flow->id)
-                                            ->where('approvable_id', $invoice_payment->id)
-                                            ->where('step', $d->order)
-                                            ->first();
-                                    @endphp
-                                    @if ($approval_status->status == 'Open')
-                                        <b>Approval Process</b>
-                                    @elseif($approval_status->status == 'Rejected')
-                                        <b>Rejected</b>
-                                    @else
-                                        @if ($d->user->sign_path)
-                                            <img src="{{ public_path('storage/' . $d->user->sign_path) }}"
-                                                alt="Logo" style="max-width:100px;height:auto;margin:0 auto;">
+                                @php
+                                    $current_approval_status = $approval_status
+                                        ->where('approval_flow_id', $approval_flow->id)
+                                        ->where('approvable_id', $invoice_payment->id)
+                                        ->where('step', $d->order)
+                                        ->first();
+                                @endphp
+
+                                <td
+                                    style="
+                    border: none;
+                    text-align: center;
+                    vertical-align: middle;
+                    padding: 0 10px 10px;
+                ">
+
+                                    <div
+                                        style="
+                        height: 85px;
+                        line-height: 85px;
+                        text-align: center;
+                        vertical-align: middle;
+                    ">
+
+                                        @if ($current_approval_status && $current_approval_status->status == 'Open')
+                                            <span
+                                                style="
+                                display: inline-block;
+                                vertical-align: middle;
+                                line-height: normal;
+                            ">
+                                                <b>Approval Process</b>
+                                            </span>
+                                        @elseif ($current_approval_status && $current_approval_status->status == 'Rejected')
+                                            <span
+                                                style="
+                                display: inline-block;
+                                vertical-align: middle;
+                                line-height: normal;
+                            ">
+                                                <b>Rejected</b>
+                                            </span>
+                                        @else
+                                            @if ($d->user->sign_path)
+                                                <img src="{{ public_path('storage/' . $d->user->sign_path) }}"
+                                                    alt=" "
+                                                    style="
+                                        max-width: 100px;
+                                        max-height: 85px;
+                                        width: auto;
+                                        height: auto;
+                                        display: inline-block;
+                                        vertical-align: middle;
+                                        object-fit: contain;
+                                    ">
+                                            @endif
                                         @endif
-                                    @endif
-                                    <br>
-                                    {{ $d->user->name }}
+
+                                    </div>
+
+                                    <div style="min-height: 35px; text-align: center;">
+                                        {{ $d->user->name }}
+                                    </div>
+
                                 </td>
                             @endforeach
                         @endif
+
                     </tr>
                 </table>
+
             </td>
         </tr>
     </thead>

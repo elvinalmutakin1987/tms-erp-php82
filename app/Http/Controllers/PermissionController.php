@@ -17,7 +17,7 @@ class PermissionController extends Controller
     public function index()
     {
         if (request()->ajax()) {
-            $permission = Permission::query();
+            $permission = Permission::query()->orderBy('name', 'asc');
             return DataTables::of($permission)
                 ->addIndexColumn()
                 ->addColumn('action', function ($item) {

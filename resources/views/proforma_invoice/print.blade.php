@@ -37,9 +37,10 @@
         "\n" .
         'Telah disetujui secara digital.';
 
-    $qrImage = QrCode::format('png')->size(150)->margin(1)->generate($qrText);
+    $qrImage = QrCode::format('svg')->size(150)->margin(1)->generate($qrText);
 
-    $qrBase64 = 'data:image/png;base64,' . base64_encode($qrImage);
+    // SVG renderer avoids the optional Imagick PHP extension and is supported by DomPDF.
+    $qrBase64 = 'data:image/svg+xml;base64,' . base64_encode($qrImage);
 
     $layout = 'potrait';
     // if ($proforma_invoice->contract->service->type === 'Unit Rental') {
@@ -999,6 +1000,7 @@
                             </tr>
                         </tbody>
                     </table>
+
                 </td>
             </tr>
         </tbody>
@@ -1008,8 +1010,10 @@
 @if (!in_array($proforma_invoice->status, ['Draft', 'Open', 'Approval', 'Cancel', 'Received']))
     @if ($proforma_invoice->contract->service->type === 'Unit Rental')
         <table style="width: 100%; border-collapse: collapse; margin-top: 10px;" class="avoid-break">
+
+            {{-- DATE --}}
             <tr>
-                <td style="border: none;" colspan="4">
+                <td style="border: none;" colspan="5">
                     <div>
                         Sangatta,
                         {{ \Carbon\Carbon::parse(date('Y-m-d'))->locale('id')->translatedFormat('d F Y') }}
@@ -1017,56 +1021,178 @@
                 </td>
             </tr>
 
+            {{-- HEADER --}}
             <tr>
-                <td style="border: none; text-align: center; padding: 10px; vertical-align: top;">
+                <td
+                    style="
+                        border: none;
+                        text-align: center;
+                        vertical-align: middle;
+                        padding: 10px 10px 0;
+                    ">
+
+                </td>
+                <td
+                    style="
+                        border: none;
+                        text-align: center;
+                        vertical-align: middle;
+                        padding: 10px 10px 0;
+                    ">
                     <div style="height: 30px;">
                         Dibuat Oleh,
                     </div>
+                </td>
 
-                    <div style="height: 50px;"></div>
+                <td
+                    style="
+                        border: none;
+                        text-align: center;
+                        vertical-align: middle;
+                        padding: 10px 10px 0;
+                    ">
+                    <div style="height: 30px;">
+                        Diketahui Oleh,
+                    </div>
+                </td>
 
-                    <div style="min-height: 35px;">
+                <td
+                    style="
+                        border: none;
+                        text-align: center;
+                        vertical-align: middle;
+                        padding: 10px 10px 0;
+                    ">
+                    <div style="height: 30px;">
+                    </div>
+                </td>
+
+                <td
+                    style="
+                        border: none;
+                        text-align: center;
+                        vertical-align: middle;
+                        padding: 10px 10px 0;
+                    ">
+                    <div style="height: 30px;">
+                        Disetujui Oleh,
+                    </div>
+                </td>
+            </tr>
+
+            {{-- SIGNATURE AREA --}}
+            <tr>
+
+                {{-- DIBUAT OLEH --}}
+                <td
+                    style="
+                        border: none;
+                        text-align: center;
+                        vertical-align: middle;
+                        padding: 10px 10px 0;
+                    ">
+                    <div style="width: 68px; text-align: center; font-size: 7px; line-height: 1.15;">
+                        {{-- Di modif dikit, jika statusnya masih draf,approval,cancelled,done barcode nya gak muncul --}}
+                        <img src="{{ $qrBase64 }}" alt="QR Verifikasi"
+                            style="width: 58px; height: 58px; display: block; margin: 0 auto 2px;">
+                        Verifikasi Digital<br>
+                        {{ $proforma_invoice->status }}
+                    </div>
+                </td>
+                <td
+                    style="
+                        border: none;
+                        text-align: center;
+                        vertical-align: middle;
+                        padding: 0 10px 10px;
+                    ">
+                    <div
+                        style="
+                            height: 85px;
+                            line-height: 85px;
+                            text-align: center;
+                            vertical-align: middle;
+                        ">
+                    </div>
+
+                    <div style="min-height: 35px; text-align: center;">
                         ( {{ $proforma_invoice->user->name ?? '' }} )<br>
                         PT. Tunas Mitra Sejati
                     </div>
                 </td>
-                <td style="border: none; text-align: center; padding: 10px; vertical-align: top;">
-                    <div style="height: 30px;">
-                        Diketahui Oleh,
+
+                {{-- DIKETAHUI OLEH --}}
+                <td
+                    style="
+                        border: none;
+                        text-align: center;
+                        vertical-align: middle;
+                        padding: 0 10px 10px;
+                    ">
+                    <div
+                        style="
+                        height: 85px;
+                        line-height: 85px;
+                        text-align: center;
+                        vertical-align: middle;
+                    ">
                     </div>
 
-                    <div style="height: 50px;"></div>
-
-                    <div style="min-height: 35px;">
+                    <div style="min-height: 35px; text-align: center;">
                         User
                     </div>
                 </td>
-                <td style="border: none; text-align: center; padding: 10px; vertical-align: top;">
-                    <div style="height: 30px;">
 
+                {{-- TEAM DEWATERING --}}
+                <td
+                    style="
+                        border: none;
+                        text-align: center;
+                        vertical-align: middle;
+                        padding: 0 10px 10px;
+                    ">
+                    <div
+                        style="
+                            height: 85px;
+                            line-height: 85px;
+                            text-align: center;
+                            vertical-align: middle;
+                        ">
                     </div>
 
-                    <div style="height: 50px;"></div>
-
-                    <div style="min-height: 35px;">
+                    <div style="min-height: 35px; text-align: center;">
                         Team Dewatering
                     </div>
                 </td>
-                <td style="border: none; text-align: center; padding: 10px; vertical-align: top;">
-                    <div style="height: 30px;">
-                        Disetujui Oleh,
+
+                {{-- DISETUJUI OLEH --}}
+                <td
+                    style="
+                        border: none;
+                        text-align: center;
+                        vertical-align: middle;
+                        padding: 0 10px 10px;
+                    ">
+                    <div
+                        style="
+                            height: 85px;
+                            line-height: 85px;
+                            text-align: center;
+                            vertical-align: middle;
+                        ">
                     </div>
 
-                    <div style="height: 50px;"></div>
-
-                    <div style="min-height: 35px;">
+                    <div style="min-height: 35px; text-align: center;">
                         Custodian
                     </div>
                 </td>
+
             </tr>
         </table>
     @elseif($proforma_invoice->contract->service->type === 'LCT')
         <table style="width: 100%; border-collapse: collapse; margin-top: 10px;" class="avoid-break">
+
+            {{-- DATE --}}
             <tr>
                 <td style="border: none;" colspan="4">
                     <div>
@@ -1076,45 +1202,145 @@
                 </td>
             </tr>
 
+            {{-- HEADER --}}
             <tr>
-                <td style="border: none; text-align: center; padding: 10px; vertical-align: top;">
+                <td
+                    style="
+                        border: none;
+                        text-align: center;
+                        vertical-align: middle;
+                        padding: 10px 10px 0;
+                    ">
+
+                </td>
+                <td
+                    style="
+                        border: none;
+                        text-align: center;
+                        vertical-align: middle;
+                        padding: 10px 10px 0;
+                    ">
                     <div style="height: 30px;">
                         Dibuat Oleh,
                     </div>
+                </td>
 
-                    <div style="height: 50px;"></div>
+                <td
+                    style="
+                        border: none;
+                        text-align: center;
+                        vertical-align: middle;
+                        padding: 10px 10px 0;
+                    ">
+                    <div style="height: 30px;">
+                        Diketahui Oleh,
+                    </div>
+                </td>
 
-                    <div style="min-height: 35px;">
+                <td
+                    style="
+                        border: none;
+                        text-align: center;
+                        vertical-align: middle;
+                        padding: 10px 10px 0;
+                    ">
+                    <div style="height: 30px;">
+                        Disetujui Oleh,
+                    </div>
+                </td>
+            </tr>
+
+            {{-- SIGNATURE AREA --}}
+            <tr>
+
+                {{-- DIBUAT OLEH --}}
+                <td
+                    style="
+                        border: none;
+                        text-align: center;
+                        vertical-align: middle;
+                        padding: 10px 10px 0;
+                    ">
+                    <div style="width: 68px; text-align: center; font-size: 7px; line-height: 1.15;">
+                        {{-- Di modif dikit, jika statusnya masih draf,approval,cancelled,done barcode nya gak muncul --}}
+                        <img src="{{ $qrBase64 }}" alt="QR Verifikasi"
+                            style="width: 58px; height: 58px; display: block; margin: 0 auto 2px;">
+                        Verifikasi Digital<br>
+                        {{ $proforma_invoice->status }}
+                    </div>
+                </td>
+                <td
+                    style="
+                        border: none;
+                        text-align: center;
+                        vertical-align: middle;
+                        padding: 0 10px 10px;
+                    ">
+                    <div
+                        style="
+                            height: 85px;
+                            line-height: 85px;
+                            text-align: center;
+                            vertical-align: middle;
+                        ">
+                    </div>
+
+                    <div style="min-height: 35px; text-align: center;">
                         ( {{ $proforma_invoice->user->name ?? '' }} )<br>
                         PT. Tunas Mitra Sejati
                     </div>
                 </td>
-                <td style="border: none; text-align: center; padding: 10px; vertical-align: top;">
-                    <div style="height: 30px;">
-                        Diketahui Oleh,
+
+                {{-- DIKETAHUI OLEH --}}
+                <td
+                    style="
+                        border: none;
+                        text-align: center;
+                        vertical-align: middle;
+                        padding: 0 10px 10px;
+                    ">
+                    <div
+                        style="
+                            height: 85px;
+                            line-height: 85px;
+                            text-align: center;
+                            vertical-align: middle;
+                        ">
                     </div>
 
-                    <div style="height: 50px;"></div>
-
-                    <div style="min-height: 35px;">
+                    <div style="min-height: 35px; text-align: center;">
                         Drill Blast Department
                     </div>
                 </td>
-                <td style="border: none; text-align: center; padding: 10px; vertical-align: top;">
-                    <div style="height: 30px;">
-                        Disetujui Oleh,
+
+                {{-- DISETUJUI OLEH --}}
+                <td
+                    style="
+            border: none;
+            text-align: center;
+            vertical-align: middle;
+            padding: 0 10px 10px;
+        ">
+                    <div
+                        style="
+                height: 85px;
+                line-height: 85px;
+                text-align: center;
+                vertical-align: middle;
+            ">
                     </div>
 
-                    <div style="height: 50px;"></div>
-
-                    <div style="min-height: 35px;">
+                    <div style="min-height: 35px; text-align: center;">
                         Purchasing
                     </div>
                 </td>
+
             </tr>
         </table>
     @elseif($proforma_invoice->contract->service->type === 'Explosive Material Transport')
         <table style="width: 100%; border-collapse: collapse; margin-top: 10px;" class="avoid-break">
+
+            {{-- DATE --}}
             <tr>
                 <td style="border: none;" colspan="4">
                     <div>
@@ -1124,77 +1350,253 @@
                 </td>
             </tr>
 
+            {{-- HEADER --}}
             <tr>
-                <td style="border: none; text-align: center; padding: 10px; vertical-align: top;">
+                <td
+                    style="
+                        border: none;
+                        text-align: center;
+                        vertical-align: middle;
+                        padding: 10px 10px 0;
+                    ">
+
+                </td>
+                <td
+                    style="
+                        border: none;
+                        text-align: center;
+                        vertical-align: middle;
+                        padding: 10px 10px 0;
+                    ">
                     <div style="height: 30px;">
                         Dibuat Oleh,
                     </div>
+                </td>
 
-                    <div style="height: 50px;"></div>
+                <td
+                    style="
+                        border: none;
+                        text-align: center;
+                        vertical-align: middle;
+                        padding: 10px 10px 0;
+                    ">
+                    <div style="height: 30px;">
+                        Diketahui Oleh,
+                    </div>
+                </td>
 
-                    <div style="min-height: 35px;">
+                <td
+                    style="
+                        border: none;
+                        text-align: center;
+                        vertical-align: middle;
+                        padding: 10px 10px 0;
+                    ">
+                    <div style="height: 30px;">
+                        Disetujui Oleh,
+                    </div>
+                </td>
+            </tr>
+
+            {{-- SIGNATURE AREA --}}
+            <tr>
+
+                {{-- DIBUAT OLEH --}}
+                <td
+                    style="
+                        border: none;
+                        text-align: center;
+                        vertical-align: middle;
+                        padding: 10px 10px 0;
+                    ">
+                    <div style="width: 68px; text-align: center; font-size: 7px; line-height: 1.15;">
+                        {{-- Di modif dikit, jika statusnya masih draf,approval,cancelled,done barcode nya gak muncul --}}
+                        <img src="{{ $qrBase64 }}" alt="QR Verifikasi"
+                            style="width: 58px; height: 58px; display: block; margin: 0 auto 2px;">
+                        Verifikasi Digital<br>
+                        {{ $proforma_invoice->status }}
+                    </div>
+                </td>
+                <td
+                    style="
+                        border: none;
+                        text-align: center;
+                        vertical-align: middle;
+                        padding: 0 10px 10px;
+                    ">
+                    <div
+                        style="
+                            height: 85px;
+                            line-height: 85px;
+                            text-align: center;
+                            vertical-align: middle;
+                        ">
+                    </div>
+
+                    <div style="min-height: 35px; text-align: center;">
                         ( {{ $proforma_invoice->user->name ?? '' }} )<br>
                         PT. Tunas Mitra Sejati
                     </div>
                 </td>
-                <td style="border: none; text-align: center; padding: 10px; vertical-align: top;">
-                    <div style="height: 30px;">
-                        Diketahui Oleh,
+
+                {{-- DIKETAHUI OLEH --}}
+                <td
+                    style="
+                            border: none;
+                            text-align: center;
+                            vertical-align: middle;
+                            padding: 0 10px 10px;
+                        ">
+                    <div
+                        style="
+                            height: 85px;
+                            line-height: 85px;
+                            text-align: center;
+                            vertical-align: middle;
+                        ">
                     </div>
 
-                    <div style="height: 50px;"></div>
-
-                    <div style="min-height: 35px;">
+                    <div style="min-height: 35px; text-align: center;">
                         Drill Blast Department
                     </div>
                 </td>
-                <td style="border: none; text-align: center; padding: 10px; vertical-align: top;">
-                    <div style="height: 30px;">
-                        Disetujui Oleh,
+
+                {{-- DISETUJUI OLEH --}}
+                <td
+                    style="
+                        border: none;
+                        text-align: center;
+                        vertical-align: middle;
+                        padding: 0 10px 10px;
+                    ">
+                    <div
+                        style="
+                            height: 85px;
+                            line-height: 85px;
+                            text-align: center;
+                            vertical-align: middle;
+                        ">
                     </div>
 
-                    <div style="height: 50px;"></div>
-
-                    <div style="min-height: 35px;">
+                    <div style="min-height: 35px; text-align: center;">
                         Purchasing
                     </div>
                 </td>
+
             </tr>
         </table>
     @elseif($proforma_invoice->contract->service->type === 'Pallet')
         <table style="width: 100%; border-collapse: collapse; margin-top: 10px;" class="avoid-break">
+
+            {{-- DATE --}}
             <tr>
-                <td style="border: none;" colspan="4">
+                <td style="border: none;" colspan="3">
                     <div>
                         Sangatta,
                         {{ \Carbon\Carbon::parse(date('Y-m-d'))->locale('id')->translatedFormat('d F Y') }}
                     </div>
                 </td>
             </tr>
+
+            {{-- HEADER --}}
             <tr>
-                <td style="border: none; text-align: center; padding: 10px; vertical-align: top;">
+                <td
+                    style="
+                        border: none;
+                        text-align: center;
+                        vertical-align: middle;
+                        padding: 10px 10px 0;
+                    ">
+
+                </td>
+                <td
+                    style="
+                        border: none;
+                        text-align: center;
+                        vertical-align: middle;
+                        padding: 10px 10px 0;
+                    ">
                     <div style="height: 30px;">
                         Dibuat Oleh,
                     </div>
+                </td>
 
-                    <div style="height: 50px;"></div>
+                <td
+                    style="
+                        border: none;
+                        text-align: center;
+                        vertical-align: middle;
+                        padding: 10px 10px 0;
+                    ">
+                    <div style="height: 30px;">
+                        Disetujui Oleh,
+                    </div>
+                </td>
+            </tr>
 
-                    <div style="min-height: 35px;">
+            {{-- SIGNATURE AREA --}}
+            <tr>
+
+                {{-- DIBUAT OLEH --}}
+                <td
+                    style="
+                        border: none;
+                        text-align: center;
+                        vertical-align: middle;
+                        padding: 10px 10px 0;
+                    ">
+                    <div style="width: 68px; text-align: center; font-size: 7px; line-height: 1.15;">
+                        {{-- Di modif dikit, jika statusnya masih draf,approval,cancelled,done barcode nya gak muncul --}}
+                        <img src="{{ $qrBase64 }}" alt="QR Verifikasi"
+                            style="width: 58px; height: 58px; display: block; margin: 0 auto 2px;">
+                        Verifikasi Digital<br>
+                        {{ $proforma_invoice->status }}
+                    </div>
+                </td>
+                <td
+                    style="
+                        border: none;
+                        text-align: center;
+                        vertical-align: middle;
+                        padding: 0 10px 10px;
+                    ">
+                    <div
+                        style="
+                            height: 85px;
+                            line-height: 85px;
+                            text-align: center;
+                            vertical-align: middle;
+                        ">
+                    </div>
+
+                    <div style="min-height: 35px; text-align: center;">
                         ( {{ $proforma_invoice->user->name ?? '' }} )<br>
                         PT. Tunas Mitra Sejati
                     </div>
                 </td>
-                <td style="border: none; text-align: center; padding: 10px; vertical-align: top;">
-                    <div style="height: 30px;">
-                        Disetujui Oleh,
+
+                {{-- DISETUJUI OLEH --}}
+                <td
+                    style="
+                        border: none;
+                        text-align: center;
+                        vertical-align: middle;
+                        padding: 0 10px 10px;
+                    ">
+                    <div
+                        style="
+                            height: 85px;
+                            line-height: 85px;
+                            text-align: center;
+                            vertical-align: middle;
+                        ">
                     </div>
 
-                    <div style="height: 50px;"></div>
-
-                    <div style="min-height: 35px;">
+                    <div style="min-height: 35px; text-align: center;">
                         Purchasing
                     </div>
                 </td>
+
             </tr>
         </table>
     @endif
@@ -1203,30 +1605,6 @@
 <script type="text/php">
     if (isset($pdf)) {
         $font = $fontMetrics->getFont("Helvetica", "normal");
-        $size = 8;
-
-        $text = "Halaman {PAGE_NUM} / {PAGE_COUNT}";
-
-        $x = 430;
-        $y = 820;
-
-        $pdf->page_text($x, $y, $text, $font, $size, array(0, 0, 0));
-
-        $qrBase64 = {!! json_encode($qrBase64) !!};
-
-        $width = $pdf->get_width();
-        $height = $pdf->get_height();
-
-        $qrSize = 55;
-        $qrX = $width - 120;
-        $qrY = $height - 125;
-
-        $pdf->image(
-            $qrBase64,
-            $qrX,
-            $qrY,
-            $qrSize,
-            $qrSize
-        );
+        $pdf->page_text(430, 820, "Halaman {PAGE_NUM} / {PAGE_COUNT}", $font, 8, array(0, 0, 0));
     }
 </script>

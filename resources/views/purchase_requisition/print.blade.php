@@ -35,9 +35,10 @@
         "\n" .
         'Telah disetujui secara digital.';
 
-    $qrImage = QrCode::format('png')->size(150)->margin(1)->generate($qrText);
+    $qrImage = QrCode::format('svg')->size(150)->margin(1)->generate($qrText);
 
-    $qrBase64 = 'data:image/png;base64,' . base64_encode($qrImage);
+    // SVG renderer avoids the optional Imagick PHP extension and is supported by DomPDF.
+    $qrBase64 = 'data:image/svg+xml;base64,' . base64_encode($qrImage);
 @endphp
 
 <style>
@@ -452,6 +453,18 @@
 
             <tr>
                 <td class="p-1 align-middle" colspan="5" rowspan="{{ $purchase_requisition->tax != 0 ? 3 : 2 }}">
+                    @php
+                        $status = ['Draft', 'Open', 'Approval', 'Cancel', 'Received'];
+                    @endphp
+                    @if (!in_array($purchase_requisition->status, $status, true))
+                        <div
+                            style="float: right; width: 68px; margin-left: 8px; text-align: center; font-size: 7px; line-height: 1.15;">
+                            <img src="{{ $qrBase64 }}" alt="QR Verifikasi"
+                                style="width: 58px; height: 58px; display: block; margin: 0 auto 2px;">
+                            Verifikasi Digital<br>
+                            {{ $purchase_requisition->status }}
+                        </div>
+                    @endif
                     Notes : <br>
                     {!! $purchase_requisition->notes !!}
                 </td>
@@ -494,8 +507,16 @@
             <tr>
                 <td colspan="{{ $approvalStepCount + 1 }}" class="p-1" style="border: none;">
                     <table style="width: 100%; border-collapse: separate; border-spacing: 0;">
+
+                        {{-- HEADER --}}
                         <tr>
-                            <td style="border: none; text-align: center; vertical-align: top; padding: 10px;">
+                            <td
+                                style="
+                        border: none;
+                        text-align: center;
+                        vertical-align: middle;
+                        padding: 10px 10px 0;
+                    ">
                                 <div style="height: 30px;">
                                     Created By,
                                 </div>
@@ -503,7 +524,13 @@
 
                             @if ($approval_step)
                                 @foreach ($approval_step as $d)
-                                    <td style="border: none; text-align: center; vertical-align: top; padding: 10px;">
+                                    <td
+                                        style="
+                                border: none;
+                                text-align: center;
+                                vertical-align: middle;
+                                padding: 10px 10px 0;
+                            ">
                                         <div style="height: 30px;">
                                             {{ $d->action }} By,
                                         </div>
@@ -512,88 +539,97 @@
                             @endif
                         </tr>
 
+                        {{-- SIGNATURE --}}
                         <tr>
-                            <td style="border: none; text-align: center; vertical-align: top; padding: 10px;">
-                                <div style="height: 50px; text-align: center;">
+
+                            {{-- CREATED BY --}}
+                            <td
+                                style="
+                        border: none;
+                        text-align: center;
+                        vertical-align: middle;
+                        padding: 0 10px 10px;
+                    ">
+
+                                <div
+                                    style="
+                            height: 85px;
+                            line-height: 85px;
+                            text-align: center;
+                            vertical-align: middle;
+                        ">
                                     @if ($purchase_requisition->user->sign_path)
                                         <img src="{{ public_path('storage/' . $purchase_requisition->user->sign_path) }}"
-                                            alt="Signature"
+                                            alt=" "
                                             style="
-                                                max-width: 150px;
-                                                max-height: 85px;
-                                                width: auto;
-                                                height: auto;
-                                                margin: 0 auto;
-                                                display: block;
-                                                object-fit: contain;
-                                            ">
+                                        max-width: 150px;
+                                        max-height: 85px;
+                                        width: auto;
+                                        height: auto;
+                                        display: inline-block;
+                                        vertical-align: middle;
+                                        object-fit: contain;
+                                    ">
                                     @endif
                                 </div>
 
                                 <div style="min-height: 35px; text-align: center;">
                                     {{ $purchase_requisition->user->name }}
                                 </div>
+
                             </td>
 
+                            {{-- APPROVAL --}}
                             @if ($approval_step)
                                 @foreach ($approval_step as $d)
-                                    <td style="border: none; text-align: center; vertical-align: top; padding: 10px;">
-                                        @php
-                                            $approval_status = Approval_status::where(
-                                                'approval_flow_id',
-                                                $approval_flow->id,
-                                            )
-                                                ->where('approvable_id', $purchase_requisition->id)
-                                                ->where('step', $d->order)
-                                                ->first();
-                                        @endphp
-                                        <div style="height: 50px; text-align: center;">
-                                            {{-- @if ($approval_status)
-                                                @if ($approval_status->status == 'Open')
-                                                    <div style="height: 95px; line-height: 95px;">
-                                                        <b>Approval Process</b>
-                                                    </div>
-                                                @elseif ($approval_status->status == 'Rejected')
-                                                    <div style="height: 95px; line-height: 95px;">
-                                                        <b>Rejected</b>
-                                                    </div>
-                                                @else
-                                                    @if ($d->user->sign_path)
-                                                        <img src="{{ public_path('storage/' . $d->user->sign_path) }}"
-                                                            alt="Signature"
-                                                            style="
-                                                                max-width: 150px;
-                                                                max-height: 85px;
-                                                                width: auto;
-                                                                height: auto;
-                                                                margin: 0 auto;
-                                                                display: block;
-                                                                object-fit: contain;
-                                                            ">
-                                                    @endif
-                                                @endif
-                                            @endif --}}
+                                    @php
+                                        $approval_status = Approval_status::where(
+                                            'approval_flow_id',
+                                            $approval_flow->id,
+                                        )
+                                            ->where('approvable_id', $purchase_requisition->id)
+                                            ->where('step', $d->order)
+                                            ->first();
+                                    @endphp
+
+                                    <td
+                                        style="
+                                border: none;
+                                text-align: center;
+                                vertical-align: middle;
+                                padding: 0 10px 10px;
+                            ">
+
+                                        <div
+                                            style="
+                                    height: 85px;
+                                    line-height: 85px;
+                                    text-align: center;
+                                    vertical-align: middle;
+                                ">
                                             @if ($d->user->sign_path)
                                                 <img src="{{ public_path('storage/' . $d->user->sign_path) }}"
-                                                    alt="Signature"
+                                                    alt=" "
                                                     style="
-                                                                max-width: 150px;
-                                                                max-height: 85px;
-                                                                width: auto;
-                                                                height: auto;
-                                                                margin: 0 auto;
-                                                                display: block;
-                                                                object-fit: contain;
-                                                            ">
+                                                max-width: 150px;
+                                                max-height: 85px;
+                                                width: auto;
+                                                height: auto;
+                                                display: inline-block;
+                                                vertical-align: middle;
+                                                object-fit: contain;
+                                            ">
                                             @endif
                                         </div>
 
                                         <div style="min-height: 35px; text-align: center;">
                                             {{ $d->user->name }}
                                         </div>
+
                                     </td>
                                 @endforeach
                             @endif
+
                         </tr>
                     </table>
                 </td>
@@ -606,30 +642,6 @@
 <script type="text/php">
     if (isset($pdf)) {
         $font = $fontMetrics->getFont("Helvetica", "normal");
-        $size = 8;
-
-        $text = "Halaman {PAGE_NUM} / {PAGE_COUNT}";
-
-        $x = 430;
-        $y = 820;
-
-        $pdf->page_text($x, $y, $text, $font, $size, array(0, 0, 0));
-
-        $qrBase64 = {!! json_encode($qrBase64) !!};
-
-        $width = $pdf->get_width();
-        $height = $pdf->get_height();
-
-        $qrSize = 55;
-        $qrX = $width - 120;
-        $qrY = $height - 125;
-
-        $pdf->image(
-            $qrBase64,
-            $qrX,
-            $qrY,
-            $qrSize,
-            $qrSize
-        );
+        $pdf->page_text(430, 820, "Halaman {PAGE_NUM} / {PAGE_COUNT}", $font, 8, array(0, 0, 0));
     }
 </script>

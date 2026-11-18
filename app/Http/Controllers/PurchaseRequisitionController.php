@@ -595,33 +595,33 @@ class PurchaseRequisitionController extends Controller
         $width  = $canvas->get_width();
         $height = $canvas->get_height();
 
-        if (in_array($purchase_requisition->status, ['Approved', 'Approval', 'Received', 'Done'], true)) {
-            $qrText = 'PT. Tunas Mitra Sejati' . "\n" . "\n" .
-                'Nomor PO : ' . $purchase_requisition->order_no . "\n" .
-                'Tanggal : ' . Carbon::parse($purchase_requisition->date)->format('d-m-Y') . "\n" .
-                'Total : ' . Number::format($purchase_requisition->grand_total, 0) . "\n" .
-                'Telah disetujui secara digital.';
+        // if (in_array($purchase_requisition->status, ['Approved', 'Approval', 'Received', 'Done'], true)) {
+        //     $qrText = 'PT. Tunas Mitra Sejati' . "\n" . "\n" .
+        //         'Nomor PO : ' . $purchase_requisition->order_no . "\n" .
+        //         'Tanggal : ' . Carbon::parse($purchase_requisition->date)->format('d-m-Y') . "\n" .
+        //         'Total : ' . Number::format($purchase_requisition->grand_total, 0) . "\n" .
+        //         'Telah disetujui secara digital.';
 
-            $qrImage = QrCode::format('png')
-                ->size(150)
-                ->margin(1)
-                ->generate($qrText);
+        //     $qrImage = QrCode::format('png')
+        //         ->size(150)
+        //         ->margin(1)
+        //         ->generate($qrText);
 
-            $qrBase64 = 'data:image/png;base64,' . base64_encode($qrImage);
+        //     $qrBase64 = 'data:image/png;base64,' . base64_encode($qrImage);
 
-            // Posisi QR Code di atas page number
-            $qrSize = 55;
-            $qrX = $width - 120;
-            $qrY = $height - 100;
+        //     // Posisi QR Code di atas page number
+        //     $qrSize = 55;
+        //     $qrX = $width - 120;
+        //     $qrY = $height - 100;
 
-            $canvas->image(
-                $qrBase64,
-                $qrX,
-                $qrY,
-                $qrSize,
-                $qrSize
-            );
-        }
+        //     $canvas->image(
+        //         $qrBase64,
+        //         $qrX,
+        //         $qrY,
+        //         $qrSize,
+        //         $qrSize
+        //     );
+        // }
         $canvas->page_text(
             $width - 120,
             $height - 35,
@@ -630,23 +630,23 @@ class PurchaseRequisitionController extends Controller
             10,
             [0, 0, 0]
         );
-        $status = ['Draft', 'Open', 'Approval', 'Cancel', 'Received'];
-        if (in_array($purchase_requisition->status, $status, true)) {
-            $size = 48;
-            $text = $purchase_requisition->status;
+        // $status = ['Draft', 'Open', 'Approval', 'Cancel', 'Received'];
+        // if (in_array($purchase_requisition->status, $status, true)) {
+        //     $size = 48;
+        //     $text = $purchase_requisition->status;
 
-            $x = ($width / 2) - 100;
-            $y = $height / 2 - 350;
+        //     $x = ($width / 2) - 100;
+        //     $y = $height / 2 - 350;
 
-            $canvas->text(
-                $x,
-                $y,
-                $text,
-                $fontBold,
-                $size,
-                [0.6, 0.6, 0.6]
-            );
-        }
+        //     $canvas->text(
+        //         $x,
+        //         $y,
+        //         $text,
+        //         $fontBold,
+        //         $size,
+        //         [0.6, 0.6, 0.6]
+        //     );
+        // }
         $safeFilename = Str::of($purchase_requisition->order_no)
             ->replace(['/', '\\'], '-')
             ->toString();
@@ -688,33 +688,33 @@ class PurchaseRequisitionController extends Controller
         $width  = $canvas->get_width();
         $height = $canvas->get_height();
 
-        if (in_array($purchase_requisition->status, ['Approved', 'Approval', 'Received', 'Done'], true)) {
-            $qrText = 'PT. Tunas Mitra Sejati' . "\n" . "\n" .
-                'Nomor PO : ' . $purchase_requisition->order_no . "\n" .
-                'Tanggal : ' . Carbon::parse($purchase_requisition->date)->format('d-m-Y') . "\n" .
-                'Total : ' . Number::format($purchase_requisition->grand_total, 0) . "\n" .
-                'Telah disetujui secara digital.';
+        // if (in_array($purchase_requisition->status, ['Approved', 'Approval', 'Received', 'Done'], true)) {
+        //     $qrText = 'PT. Tunas Mitra Sejati' . "\n" . "\n" .
+        //         'Nomor PO : ' . $purchase_requisition->order_no . "\n" .
+        //         'Tanggal : ' . Carbon::parse($purchase_requisition->date)->format('d-m-Y') . "\n" .
+        //         'Total : ' . Number::format($purchase_requisition->grand_total, 0) . "\n" .
+        //         'Telah disetujui secara digital.';
 
-            $qrImage = QrCode::format('png')
-                ->size(150)
-                ->margin(1)
-                ->generate($qrText);
+        //     $qrImage = QrCode::format('png')
+        //         ->size(150)
+        //         ->margin(1)
+        //         ->generate($qrText);
 
-            $qrBase64 = 'data:image/png;base64,' . base64_encode($qrImage);
+        //     $qrBase64 = 'data:image/png;base64,' . base64_encode($qrImage);
 
-            // Posisi QR Code di atas page number
-            $qrSize = 55;
-            $qrX = $width - 120;
-            $qrY = $height - 100;
+        //     // Posisi QR Code di atas page number
+        //     $qrSize = 55;
+        //     $qrX = $width - 120;
+        //     $qrY = $height - 100;
 
-            $canvas->image(
-                $qrBase64,
-                $qrX,
-                $qrY,
-                $qrSize,
-                $qrSize
-            );
-        }
+        //     $canvas->image(
+        //         $qrBase64,
+        //         $qrX,
+        //         $qrY,
+        //         $qrSize,
+        //         $qrSize
+        //     );
+        // }
         $canvas->page_text(
             $width - 120,
             $height - 35,
@@ -723,23 +723,23 @@ class PurchaseRequisitionController extends Controller
             10,
             [0, 0, 0]
         );
-        $status = ['Draft', 'Open', 'Approval', 'Cancel', 'Received'];
-        if (in_array($purchase_requisition->status, $status, true)) {
-            $size = 48;
-            $text = $purchase_requisition->status;
+        // $status = ['Draft', 'Open', 'Approval', 'Cancel', 'Received'];
+        // if (in_array($purchase_requisition->status, $status, true)) {
+        //     $size = 48;
+        //     $text = $purchase_requisition->status;
 
-            $x = ($width / 2) - 100;
-            $y = $height / 2 - 350;
+        //     $x = ($width / 2) - 100;
+        //     $y = $height / 2 - 350;
 
-            $canvas->text(
-                $x,
-                $y,
-                $text,
-                $fontBold,
-                $size,
-                [0.6, 0.6, 0.6]
-            );
-        }
+        //     $canvas->text(
+        //         $x,
+        //         $y,
+        //         $text,
+        //         $fontBold,
+        //         $size,
+        //         [0.6, 0.6, 0.6]
+        //     );
+        // }
         $safeFilename = Str::of($purchase_requisition->order_no)
             ->replace(['/', '\\'], '-')
             ->toString();

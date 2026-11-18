@@ -70,9 +70,9 @@ class ProgressClaimController extends Controller
             // $proforma_invoice = $proforma_invoice->orderBy('id', 'desc')->get();
             $user = Auth::user();
             $permissionNames = [
-                'proforma_invoice.edit',
-                'proforma_invoice.update_progress',
-                'proforma_invoice.delete',
+                'progress_claim.edit',
+                'progress_claim.update_progress',
+                'progress_claim.delete',
             ];
             $guardName = config('auth.defaults.guard', 'web');
             $existingPermissions = Permission::query()
@@ -120,7 +120,7 @@ class ProgressClaimController extends Controller
                      * - hanya muncul jika status Draft
                      * - hanya untuk superadmin atau user dengan permission proforma_invoice.edit
                      */
-                    if (($item->status === 'Draft' && $canAccess('proforma_invoice.edit')) || Auth::user()->hasRole('superadmin')) {
+                    if (($item->status === 'Draft' && $canAccess('progress_claim.edit')) || Auth::user()->hasRole('superadmin')) {
                         $button .= '
                             <li>
                                 <a class="dropdown-item editButton" href="#" data-bs-toggle="modal" data-bs-target="#formEdit" data-id="' . $item->id . '">
@@ -134,7 +134,7 @@ class ProgressClaimController extends Controller
                      * - hanya muncul jika status Approved
                      * - hanya untuk superadmin atau user dengan permission proforma_invoice.update_progress
                      */
-                    if (($item->status === 'Approved' && $canAccess('proforma_invoice.update_progress')) || Auth::user()->hasRole('superadmin')) {
+                    if (($item->status === 'Approved' && $canAccess('progress_claim.update_progress')) || Auth::user()->hasRole('superadmin')) {
                         $button .= '
                             <li>
                                 <a class="dropdown-item updateButton" href="#" data-bs-toggle="modal" data-bs-target="#formUpdate" data-id="' . $item->id . '">
@@ -148,7 +148,7 @@ class ProgressClaimController extends Controller
                      * - hanya muncul jika status bukan Done
                      * - hanya untuk superadmin atau user dengan permission proforma_invoice.delete
                      */
-                    if (($item->status !== 'Done' && $canAccess('proforma_invoice.delete')) || Auth::user()->hasRole('superadmin')) {
+                    if (($item->status !== 'Done' && $canAccess('progress_claim.delete')) || Auth::user()->hasRole('superadmin')) {
                         $button .= '
                             <li>
                                 <a class="dropdown-item" href="#" onclick="delete_(\'' . $item->id . '\')">

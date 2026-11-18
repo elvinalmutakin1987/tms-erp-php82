@@ -86,7 +86,7 @@ class MechanicalInspectionController extends Controller
                     /**
                      * Tombol Edit:
                      */
-                    if ($canAccess('mechanicalinspection.edit') || Auth::user()->hasRole('superadmin')) {
+                    if ($canAccess('mechanical_inspection.edit') || Auth::user()->hasRole('superadmin')) {
                         $button .= '
                             <li>
                                 <a class="dropdown-item editButton" href="#" data-bs-toggle="modal" data-bs-target="#formModal" data-id="' . $item->id . '">
@@ -99,7 +99,7 @@ class MechanicalInspectionController extends Controller
                     /**
                      * Tombol Hapus:
                      */
-                    if ($canAccess('mechanicalinspection.delete') || Auth::user()->hasRole('superadmin')) {
+                    if ($canAccess('mechanical_inspection.delete') || Auth::user()->hasRole('superadmin')) {
                         $button .= '
                             <li>
                                 <a class="dropdown-item" href="#" onclick="delete_(\'' . $item->id . '\')">

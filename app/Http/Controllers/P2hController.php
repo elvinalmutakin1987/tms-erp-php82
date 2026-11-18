@@ -97,7 +97,7 @@ class P2hController extends Controller
                     /**
                      * Tombol Hapus:
                      */
-                    if ($canAccess('p2h.delete') || Auth::user()->hasRole('superadmin')) {
+                    if ($canAccess('')p2h.delete || Auth::user()->hasRole('superadmin')) {
                         $button .= '
                             <li>
                                 <a class="dropdown-item" href="#" onclick="delete_(\'' . $item->id . '\')">

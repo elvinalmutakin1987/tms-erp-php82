@@ -419,7 +419,7 @@
              <li>
                  <a href="{{ route('approval.index') }}">
                      <div class="parent-icon">
-                         <i class="bx bx-file"></i>
+                         <i class="bx bx-check"></i>
                      </div>
                      <div class="menu-title d-inline-flex align-items-center gap-2">
                          <span>Approval</span>

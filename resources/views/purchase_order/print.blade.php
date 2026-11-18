@@ -44,9 +44,10 @@
         "\n" .
         'Telah disetujui secara digital.';
 
-    $qrImage = QrCode::format('png')->size(150)->margin(1)->generate($qrText);
+    $qrImage = QrCode::format('svg')->size(150)->margin(1)->generate($qrText);
 
-    $qrBase64 = 'data:image/png;base64,' . base64_encode($qrImage);
+    // SVG renderer avoids the optional Imagick PHP extension and is supported by DomPDF.
+    $qrBase64 = 'data:image/svg+xml;base64,' . base64_encode($qrImage);
 @endphp
 
 <style>
@@ -410,6 +411,16 @@
                                     <tr>
                                         <td colspan="5" rowspan="4"
                                             style="text-align: left; border: 1px solid #000;">
+                                            @if (!in_array($purchase_order->status, ['Draft', 'Open', 'Approval', 'Cancel', 'Received'], true))
+                                                <div
+                                                    style="float: right; width: 68px; margin-left: 8px; text-align: center; font-size: 7px; line-height: 1.15;">
+                                                    {{-- Di modif dikit, jika statusnya masih draf,approval,cancelled,done barcode nya gak muncul --}}
+                                                    <img src="{{ $qrBase64 }}" alt="QR Verifikasi"
+                                                        style="width: 58px; height: 58px; display: block; margin: 0 auto 2px;">
+                                                    Verifikasi Digital<br>
+                                                    {{ $purchase_order->status }}
+                                                </div>
+                                            @endif
                                             Notes: <br>
                                             {!! nl2br(e($purchase_order->notes)) !!}
                                         </td>
@@ -455,6 +466,16 @@
                                 @else
                                     <tr>
                                         <td colspan="5" style="text-align: left; border: 1px solid #000;">
+                                            @if (!in_array($purchase_order->status, ['Draft', 'Open', 'Approval', 'Cancel', 'Received'], true))
+                                                <div
+                                                    style="float: right; width: 68px; margin-left: 8px; text-align: center; font-size: 7px; line-height: 1.15;">
+                                                    {{-- Di modif dikit, jika statusnya masih draf,approval,cancelled,done barcode nya gak muncul --}}
+                                                    <img src="{{ $qrBase64 }}" alt="QR Verifikasi"
+                                                        style="width: 58px; height: 58px; display: block; margin: 0 auto 2px;">
+                                                    Verifikasi Digital<br>
+                                                    {{ $purchase_order->status }}
+                                                </div>
+                                            @endif
                                             Notes: <br>
                                             {!! nl2br(e($purchase_order->notes)) !!}
                                         </td>
@@ -651,7 +672,17 @@
                                 <tr>
                                     <td colspan="5" rowspan="4"
                                         style="text-align: left; border: 1px solid #000;">
-                                        Notes: <br>
+                                        @if (!in_array($purchase_order->status, ['Draft', 'Open', 'Approval', 'Cancel', 'Received'], true))
+                                            <div
+                                                style="float: right; width: 68px; margin-left: 8px; text-align: center; font-size: 7px; line-height: 1.15;">
+                                                {{-- Di modif dikit, jika statusnya masih draf,approval,cancelled,done barcode nya gak muncul --}}
+                                                <img src="{{ $qrBase64 }}" alt="QR Verifikasi"
+                                                    style="width: 58px; height: 58px; display: block; margin: 0 auto 2px;">
+                                                Verifikasi Digital<br>
+                                                {{ $purchase_order->status }}
+                                            </div>
+                                        @endif
+                                        Notes: ssdfsf<br>
                                         {!! nl2br(e($purchase_order->notes)) !!}
                                     </td>
 
@@ -696,7 +727,17 @@
                             @else
                                 <tr>
                                     <td colspan="5" style="text-align: left; border: 1px solid #000;">
-                                        Notes: <br>
+                                        @if (!in_array($purchase_order->status, ['Draft', 'Open', 'Approval', 'Cancel', 'Received'], true))
+                                            <div
+                                                style="float: right; width: 68px; margin-left: 8px; text-align: center; font-size: 7px; line-height: 1.15;">
+                                                {{-- Di modif dikit, jika statusnya masih draf,approval,cancelled,done barcode nya gak muncul --}}
+                                                <img src="{{ $qrBase64 }}" alt="QR Verifikasi"
+                                                    style="width: 58px; height: 58px; display: block; margin: 0 auto 2px;">
+                                                Verifikasi Digital<br>
+                                                {{ $purchase_order->status }}
+                                            </div>
+                                        @endif
+                                        Notes: ssdfdfdf<br>
                                         {!! nl2br(e($purchase_order->notes)) !!}
                                     </td>
 
@@ -718,8 +759,16 @@
 @endif
 
 @if (!in_array($purchase_order->status, ['Draft', 'Open', 'Approval', 'Cancel', 'Received']))
-    <table style="width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12pt !important"
+    <table
+        style="
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 10px;
+        font-size: 12pt !important;
+    "
         class="avoid-break">
+
+        {{-- DATE --}}
         <tr>
             <td style="border: none;" colspan="{{ $approvalStepCount + 2 }}">
                 <div>
@@ -729,76 +778,124 @@
             </td>
         </tr>
 
+        {{-- HEADER --}}
         <tr>
-            <td style="border: none; text-align: center; padding: 10px; vertical-align: top;">
+            {{-- APPROVED BY VENDOR --}}
+            <td style="border: none; text-align: center; vertical-align: middle; padding: 10px 10px 0;">
                 <div style="height: 30px;">
                     Approved By,
                 </div>
-
-                <div style="height: 50px;"></div>
-
-                <div style="min-height: 35px;">
-                    {{ $purchase_order->client_vendor->name ?? '' }}
-                </div>
             </td>
 
-            <td style="border: none; text-align: center; padding: 10px; vertical-align: top;">
+            {{-- PREPARED BY --}}
+            <td style="border: none; text-align: center; vertical-align: middle; padding: 10px 10px 0;">
                 <div style="height: 30px;">
                     Prepared By,
                 </div>
-
-                <div style="height: 50px; text-align: center;">
-                    @if ($purchase_order->user->sign_path)
-                        <img src="{{ public_path('storage/' . $purchase_order->user->sign_path) }}" alt="Signature"
-                            style="
-                                max-width: 150px;
-                                max-height: 85px;
-                                width: auto;
-                                height: auto;
-                                margin: 0 auto;
-                                display: block;
-                                object-fit: contain;
-                            ">
-                    @endif
-                </div>
-
-                <div style="min-height: 35px;">
-                    {{ $purchase_order->user->username }}
-                </div>
             </td>
 
+            {{-- APPROVAL HEADER --}}
             @if ($approval_step)
                 @foreach ($approval_step as $d)
-                    <td style="border: none; text-align: center; padding: 10px; vertical-align: top;">
+                    <td style="border: none; text-align: center; vertical-align: middle; padding: 10px 10px 0;">
                         <div style="height: 30px;">
                             {{ $d->action }} By,
                         </div>
+                    </td>
+                @endforeach
+            @endif
+        </tr>
 
-                        @php
-                            $approval_status = Approval_status::where('approval_flow_id', $approval_flow->id)
-                                ->where('approvable_id', $purchase_order->id)
-                                ->where('step', $d->order)
-                                ->first();
-                        @endphp
+        {{-- SIGNATURE --}}
+        <tr>
 
-                        <div style="height: 50px; text-align: center;">
+            {{-- APPROVED BY VENDOR --}}
+            <td style="border: none; text-align: center; vertical-align: middle; padding: 0 10px 10px;">
+
+                <div
+                    style="
+                height: 100px;
+                line-height: 100px;
+                text-align: center;
+                vertical-align: middle;
+            ">
+                </div>
+
+                <div style="min-height: 35px; text-align: center; margin-top: 2px;">
+                    {{ $purchase_order->client_vendor->name ?? '' }}
+                </div>
+
+            </td>
+
+            {{-- PREPARED BY --}}
+            <td style="border: none; text-align: center; vertical-align: middle; padding: 0 10px 10px;">
+
+                <div
+                    style="
+                height: 100px;
+                line-height: 100px;
+                text-align: center;
+                vertical-align: middle;
+                overflow: hidden;
+            ">
+                    @if ($purchase_order->user->sign_path)
+                        <img src="{{ public_path('storage/' . $purchase_order->user->sign_path) }}" alt=" "
+                            style="
+                            max-width: 190px;
+                            max-height: 85px;
+                            width: auto;
+                            height: auto;
+                            display: inline-block;
+                            vertical-align: middle;
+                            object-fit: contain;
+                        ">
+                    @endif
+                </div>
+
+                <div style="min-height: 35px; text-align: center; margin-top: 2px;">
+                    {{ $purchase_order->user->username }}
+                </div>
+
+            </td>
+
+            {{-- APPROVAL --}}
+            @if ($approval_step)
+                @foreach ($approval_step as $d)
+                    @php
+                        $approval_status = Approval_status::where('approval_flow_id', $approval_flow->id)
+                            ->where('approvable_id', $purchase_order->id)
+                            ->where('step', $d->order)
+                            ->first();
+                    @endphp
+
+                    <td style="border: none; text-align: center; vertical-align: middle; padding: 0 10px 10px;">
+
+                        <div
+                            style="
+                        height: 100px;
+                        line-height: 100px;
+                        text-align: center;
+                        vertical-align: middle;
+                        overflow: hidden;
+                    ">
                             @if ($d->user->sign_path)
-                                <img src="{{ public_path('storage/' . $d->user->sign_path) }}" alt="Signature"
+                                <img src="{{ public_path('storage/' . $d->user->sign_path) }}" alt=" "
                                     style="
-                                                max-width: 150px;
-                                                max-height: 85px;
-                                                width: auto;
-                                                height: auto;
-                                                margin: 0 auto;
-                                                display: block;
-                                                object-fit: contain;
-                                            ">
+                                    max-width: 190px;
+                                    max-height: 85px;
+                                    width: auto;
+                                    height: auto;
+                                    display: inline-block;
+                                    vertical-align: middle;
+                                    object-fit: contain;
+                                ">
                             @endif
                         </div>
 
-                        <div style="min-height: 35px;">
+                        <div style="min-height: 35px; text-align: center; margin-top: 2px;">
                             {{ $d->user->name }}
                         </div>
+
                     </td>
                 @endforeach
             @endif
@@ -807,32 +904,8 @@
 @endif
 
 <script type="text/php">
-    if (isset($pdf)) {
+     if (isset($pdf)) {
         $font = $fontMetrics->getFont("Helvetica", "normal");
-        $size = 8;
-
-        $text = "Halaman {PAGE_NUM} / {PAGE_COUNT}";
-
-        $x = 430;
-        $y = 820;
-
-        $pdf->page_text($x, $y, $text, $font, $size, array(0, 0, 0));
-
-        $qrBase64 = {!! json_encode($qrBase64) !!};
-
-        $width = $pdf->get_width();
-        $height = $pdf->get_height();
-
-        $qrSize = 55;
-        $qrX = $width - 120;
-        $qrY = $height - 125;
-
-        $pdf->image(
-            $qrBase64,
-            $qrX,
-            $qrY,
-            $qrSize,
-            $qrSize
-        );
+        $pdf->page_text(430, 820, "Halaman {PAGE_NUM} / {PAGE_COUNT}", $font, 8, array(0, 0, 0));
     }
 </script>
