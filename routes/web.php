@@ -37,6 +37,7 @@ use App\Http\Controllers\UnitRateController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\InvoicePaymentController;
 use App\Http\Controllers\PlanOperationalController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProgressClaimController;
 use App\Http\Controllers\ReportController;
 use App\Models\Invoice;
@@ -53,6 +54,8 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/unit-operation', [DashboardController::class, 'get_unit_operation'])->name('dashboard.unit.operation');
 
     Route::get('logout', [AuthController::class, 'logout'])->name('logout');
+
+    Route::resource('profile', ProfileController::class)->names('profile');
 
     Route::get('request-token', [AuthController::class, 'gen_request_token'])
         ->name('gen_request_token');
